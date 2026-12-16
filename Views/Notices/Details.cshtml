@@ -1,0 +1,73 @@
+@model NoticeDetailsViewModel
+@{
+    ViewData["Title"] = Model.Notice.DisplayName;
+    var notice = Model.Notice;
+}
+
+<a asp-action="Index" class="btn btn-link px-0 mb-2">&larr; Back to search</a>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h1 class="h4">@notice.DisplayName</h1>
+        <p class="text-muted">Recall @notice.RecallNumber &middot; Class @notice.RecallClass &middot; @(notice.IsOpen ? "Open" : "Terminated")</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Firm</dt><dd class="col-sm-9">@notice.FirmName (FEI @notice.FeiNumber)</dd>
+            <dt class="col-sm-3">Device category</dt><dd class="col-sm-9">@notice.ProductCodeName (code @notice.ProductCode, regulation @notice.RegulationNumber)</dd>
+            <dt class="col-sm-3">Recall reason</dt><dd class="col-sm-9">@notice.RecallReason</dd>
+            <dt class="col-sm-3">Product description</dt><dd class="col-sm-9">@notice.ProductDescription</dd>
+            <dt class="col-sm-3">Classified</dt><dd class="col-sm-9">@(notice.ClassificationDate?.ToString("dd MMMM yyyy"))</dd>
+            <dt class="col-sm-3">Posted</dt><dd class="col-sm-9">@(notice.PostedDate?.ToString("dd MMMM yyyy") ?? "-")</dd>
+            <dt class="col-sm-3">Terminated</dt><dd class="col-sm-9">@(notice.TerminationDate?.ToString("dd MMMM yyyy") ?? "Still open")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (Model.IncludedIn.Any())
+{
+    <p>Already included in:
+        @foreach (var review in Model.IncludedIn)
+        {
+            <a asp-controller="Reviews" asp-action="Details" asp-route-id="@review.Id" class="badge bg-info text-dark text-decoration-none me-1">@review.Title</a>
+        }
+    </p>
+}
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Add to a risk review</h2>
+        @if (!Model.Reviews.Any())
+        {
+            <p>No reviews yet. <a asp-controller="Reviews" asp-action="Create">Create a review</a> first.</p>
+        }
+        else
+        {
+            <form asp-controller="Reviews" asp-action="AddNotice" method="post">
+                <input type="hidden" name="noticeId" value="@notice.Id" />
+                <div class="row g-2">
+                    <div class="col-md-5">
+                        <label class="form-label small" for="reviewId">Review</label>
+                        <select name="reviewId" id="reviewId" class="form-select">
+                            @foreach (var review in Model.Reviews)
+                            {
+                                <option value="@review.Id">@review.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="relevance">Relevance</label>
+                        <select name="relevance" id="relevance" class="form-select">
+                            <option>High</option>
+                            <option selected>Medium</option>
+                            <option>Low</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small" for="comment">Finding / comment (optional)</label>
+                        <input type="text" name="comment" id="comment" class="form-control" maxlength="1000" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success mt-3">Add to review</button>
+            </form>
+        }
+    </div>
+</div>

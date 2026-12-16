@@ -1,0 +1,15 @@
+@model ReviewDetailsViewModel
+@{
+    ViewData["Title"] = Model.Review.Title;
+}
+
+<a asp-action="Index" class="btn btn-link px-0 mb-2">&larr; All shared findings</a>
+
+<h1 class="h3 mb-1">@Model.Review.Title</h1>
+<div class="text-muted small mb-3">Shared by @(Model.Review.Employee?.FullName)</div>
+@if (!string.IsNullOrWhiteSpace(Model.Review.Description))
+{
+    <p>@Model.Review.Description</p>
+}
+
+<partial name="_ReviewNotices" model="Model" />

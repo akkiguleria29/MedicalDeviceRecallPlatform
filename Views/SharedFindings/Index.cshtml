@@ -1,0 +1,26 @@
+@model List<RiskReview>
+@{
+    ViewData["Title"] = "Shared findings";
+}
+
+<h1 class="h3 mb-3">Findings shared with you</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nothing has been shared with you yet.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var review in Model)
+        {
+            <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@review.Id">
+                <div class="d-flex justify-content-between">
+                    <strong>@review.Title</strong>
+                    <span class="badge bg-primary">@review.ReviewNotices.Count notice(s)</span>
+                </div>
+                <div class="small text-muted">From @(review.Employee?.FullName) &middot; @review.CreatedAt.ToString("dd MMM yyyy")</div>
+            </a>
+        }
+    </div>
+}

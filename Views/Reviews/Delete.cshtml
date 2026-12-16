@@ -1,0 +1,15 @@
+@model RiskReview
+@{
+    ViewData["Title"] = "Delete review";
+}
+
+<h1 class="h3 text-danger">Delete risk review</h1>
+<div class="card card-body mb-3" style="max-width: 700px">
+    <p>Are you sure you want to delete <strong>@Model.Title</strong>?</p>
+    <p class="text-muted mb-0">This will also remove its @Model.ReviewNotices.Count selected notice(s), their comments and any customer shares.</p>
+</div>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+</form>

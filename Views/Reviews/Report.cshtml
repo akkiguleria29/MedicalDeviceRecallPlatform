@@ -1,0 +1,50 @@
+@model RiskReview
+@{
+    ViewData["Title"] = "Report - " + Model.Title;
+}
+
+<div class="no-print mb-3 d-flex gap-2">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">&larr; Back</a>
+    <button type="button" class="btn btn-dark" onclick="window.print()">Print / save as PDF</button>
+</div>
+
+<h1 class="h3">Risk review report: @Model.Title</h1>
+<p class="text-muted">
+    Prepared by @(Model.Employee?.FullName) &middot; created @Model.CreatedAt.ToString("dd MMM yyyy") &middot;
+    generated @DateTime.Now.ToString("dd MMM yyyy HH:mm")
+</p>
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p><strong>Scope:</strong> @Model.Description</p>
+}
+
+<table class="table table-bordered">
+    <thead class="table-light">
+        <tr>
+            <th>Relevance</th>
+            <th>Notice</th>
+            <th>Firm</th>
+            <th>Class</th>
+            <th>Findings and comments</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.ReviewNotices.OrderBy(entry => entry.Relevance == "High" ? 0 : entry.Relevance == "Medium" ? 1 : 2))
+        {
+            <tr>
+                <td>@item.Relevance</td>
+                <td>@(item.Notice?.DisplayName)<div class="small text-muted">@(item.Notice?.RecallNumber) &middot; @(item.Notice?.RecallReason)</div></td>
+                <td>@(item.Notice?.FirmName)</td>
+                <td class="text-nowrap">Class @(item.Notice?.RecallClass)</td>
+                <td>
+                    @foreach (var comment in item.Comments.OrderBy(entry => entry.CreatedAt))
+                    {
+                        <div class="small"><strong>@(comment.Author?.FullName):</strong> @comment.Text</div>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="small text-muted">Summary: @Model.ReviewNotices.Count notice(s) selected,
+    @(Model.ReviewNotices.Count(entry => entry.Relevance == "High")) of high relevance.</p>

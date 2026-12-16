@@ -1,0 +1,146 @@
+@model NoticeSearchViewModel
+@{
+    ViewData["Title"] = "Search notices";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<h1 class="h3 mb-3">Search medical device recall notices</h1>
+
+<form asp-action="Index" method="get" class="card card-body mb-3">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div class="row g-2">
+        <div class="col-md-6">
+            <label asp-for="Query" class="form-label small"></label>
+            <input asp-for="Query" class="form-control" placeholder="e.g. tracheostomy leak, Covidien, Z-0361-2016" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Category" class="form-label small"></label>
+            <select asp-for="Category" asp-items="@(new SelectList(Model.Categories))" class="form-select">
+                <option value="">Any</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Firm" class="form-label small"></label>
+            <select asp-for="Firm" asp-items="@(new SelectList(Model.Firms))" class="form-select">
+                <option value="">Any</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="RecallClass" class="form-label small"></label>
+            <select asp-for="RecallClass" class="form-select">
+                <option value="">Any</option>
+                <option value="1">Class 1 (most serious)</option>
+                <option value="2">Class 2</option>
+                <option value="3">Class 3</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Status" class="form-label small"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Any</option>
+                <option value="open">Open</option>
+                <option value="terminated">Terminated</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="FromDate" class="form-label small"></label>
+            <input asp-for="FromDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label asp-for="ToDate" class="form-label small"></label>
+            <input asp-for="ToDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Sort" class="form-label small">Sort by</label>
+            <select asp-for="Sort" class="form-select">
+                <option value="relevance">Best match</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="class">Most serious first</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">@Model.TotalCount notice(s) found</p>
+
+@if (!Model.Reviews.Any())
+{
+    <div class="alert alert-warning">
+        To add notices to a review, first <a asp-controller="Reviews" asp-action="Create">create a risk review</a>.
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Device</th>
+                <th>Firm</th>
+                <th>Class</th>
+                <th>Classified</th>
+                <th>Status</th>
+                <th style="min-width: 260px">Add to review</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var notice in Model.Results)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@notice.Id" class="fw-semibold">@notice.DisplayName</a>
+                        <div class="small text-muted">@notice.RecallNumber &middot; @notice.ProductCodeName</div>
+                        <div class="small">@notice.RecallReason</div>
+                    </td>
+                    <td>@notice.FirmName</td>
+                    <td><span class="badge @(notice.RecallClass == 1 ? "bg-danger" : notice.RecallClass == 2 ? "bg-warning text-dark" : "bg-secondary")">Class @notice.RecallClass</span></td>
+                    <td class="text-nowrap">@(notice.ClassificationDate?.ToString("dd MMM yyyy"))</td>
+                    <td>@(notice.IsOpen ? "Open" : "Terminated")</td>
+                    <td>
+                        @if (Model.Reviews.Any())
+                        {
+                            <form asp-controller="Reviews" asp-action="AddNotice" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="noticeId" value="@notice.Id" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <select name="reviewId" class="form-select form-select-sm" aria-label="Review">
+                                    @foreach (var review in Model.Reviews)
+                                    {
+                                        <option value="@review.Id">@review.Title</option>
+                                    }
+                                </select>
+                                <select name="relevance" class="form-select form-select-sm" style="width: 95px" aria-label="Relevance">
+                                    <option>High</option>
+                                    <option selected>Medium</option>
+                                    <option>Low</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-success">Add</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination flex-wrap">
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-Query="@Model.Query" asp-route-Category="@Model.Category" asp-route-Firm="@Model.Firm"
+                       asp-route-RecallClass="@Model.RecallClass" asp-route-Status="@Model.Status"
+                       asp-route-FromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))" asp-route-ToDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-Sort="@Model.Sort" asp-route-Page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

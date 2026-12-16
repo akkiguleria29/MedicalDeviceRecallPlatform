@@ -1,0 +1,24 @@
+/* Comment bubbles: employees on the left in blue, customers in green */
+.comment {
+    border-left: 4px solid #0d6efd;
+    background: #f5f8ff;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.comment-customer {
+    border-left-color: #198754;
+    background: #f3fbf6;
+}
+
+.stat-card .display-6 {
+    font-weight: 600;
+}
+
+/* Printable report: hide navigation and buttons */
+@media print {
+    nav, footer, .no-print {
+        display: none !important;
+    }
+}

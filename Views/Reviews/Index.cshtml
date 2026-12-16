@@ -1,0 +1,45 @@
+@model List<RiskReview>
+@{
+    ViewData["Title"] = "Risk reviews";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Risk reviews</h1>
+    <a class="btn btn-success" asp-action="Create">+ New review</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No reviews yet. Create a review, then add relevant notices from the search page.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Title</th>
+                <th>Created by</th>
+                <th>Created</th>
+                <th>Notices</th>
+                <th>Shared with</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var review in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@review.Id" class="fw-semibold">@review.Title</a></td>
+                    <td>@(review.Employee?.FullName)</td>
+                    <td class="text-nowrap">@review.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td>@review.ReviewNotices.Count</td>
+                    <td>@review.Shares.Count customer(s)</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@review.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@review.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
