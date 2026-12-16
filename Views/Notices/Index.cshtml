@@ -67,7 +67,12 @@
 </form>
 
 <p class="text-muted">@Model.TotalCount notice(s) found</p>
-
+@if (Model.TotalCount == 0)
+{
+    <div class="alert alert-info">
+        No notices match your search. Try different keywords or clear the filters.
+    </div>
+}
 @if (!Model.Reviews.Any())
 {
     <div class="alert alert-warning">
