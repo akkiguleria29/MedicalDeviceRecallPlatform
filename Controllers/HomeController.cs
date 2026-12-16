@@ -28,6 +28,7 @@ namespace MedicalDeviceRecallPlatform.Controllers
             ViewBag.NoticeCount = await _context.Notices.CountAsync();
             ViewBag.ReviewCount = await _context.RiskReviews.CountAsync();
             ViewBag.SharedCount = await _context.ReviewShares.Select(share => share.RiskReviewId).Distinct().CountAsync();
+            ViewBag.OpenClass1Count = await _context.Notices.CountAsync(n => n.RecallClass == 1 && n.TerminationDate == null);
             var recentReviews = await _context.RiskReviews
                 .Include(review => review.ReviewNotices)
                 .OrderByDescending(review => review.CreatedAt)

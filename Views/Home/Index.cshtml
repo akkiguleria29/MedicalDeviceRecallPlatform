@@ -6,20 +6,27 @@
 <h1 class="h3 mb-4">Welcome, @(User.Identity?.Name)</h1>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card stat-card text-center"><div class="card-body">
             <div class="display-6">@ViewBag.NoticeCount</div><div class="text-muted">Recall notices (FDA dataset)</div>
         </div></div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card stat-card text-center"><div class="card-body">
             <div class="display-6">@ViewBag.ReviewCount</div><div class="text-muted">Risk reviews</div>
         </div></div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card stat-card text-center"><div class="card-body">
             <div class="display-6">@ViewBag.SharedCount</div><div class="text-muted">Reviews shared with customers</div>
         </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card text-center border-danger">
+            <div class="card-body">
+                <div class="display-6 text-danger">@ViewBag.OpenClass1Count</div><div class="text-muted">Open Class 1 recalls</div>
+            </div>
+        </div>
     </div>
 </div>
 
