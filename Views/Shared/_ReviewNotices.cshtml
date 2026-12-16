@@ -39,8 +39,10 @@
         </div>
         <div class="card-body">
             <p class="mb-1"><strong>Category:</strong> @(item.Notice?.ProductCodeName) &nbsp; <strong>Firm:</strong> @(item.Notice?.FirmName)</p>
-            <p class="mb-1"><strong>Recall class:</strong> @(item.Notice?.RecallClass) &nbsp;
-                <strong>Classified:</strong> @(item.Notice?.ClassificationDate?.ToString("dd MMM yyyy"))</p>
+            <p class="mb-1">
+                <strong>Recall class:</strong> @(item.Notice?.RecallClass) &nbsp;
+                <strong>Classified:</strong> @(item.Notice?.ClassificationDate?.ToString("dd MMM yyyy"))
+            </p>
             <p class="text-muted">@(item.Notice?.RecallReason)</p>
 
             <h6 class="mt-3">Comments (@item.Comments.Count)</h6>
@@ -52,7 +54,8 @@
                         <strong>@(comment.Author?.FullName)</strong> (@(comment.Author?.Role)) &middot; @comment.CreatedAt.ToString("dd MMM yyyy HH:mm")
                         @if (comment.AuthorId.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
                         {
-                            <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post" class="d-inline">
+                            <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this comment?');">
                                 <button type="submit" class="btn btn-link btn-sm p-0 ms-2 text-danger">delete</button>
                             </form>
                         }
